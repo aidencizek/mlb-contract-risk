@@ -1,5 +1,7 @@
 # MLB Contract Risk Engine
 
+![CI](https://github.com/aidencizek/mlb-contract-risk/actions/workflows/ci.yml/badge.svg)
+
 Most public contract models give one number: *"this player is worth $25M/year."*
 Front offices care about the **range of outcomes**: How likely is this deal to go underwater? What does the downside look like in year 5?
 
