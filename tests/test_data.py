@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from contract_risk.data import build_player_seasons
+from contract_risk.data import build_player_seasons, load_bwar_bat
 
 
 @pytest.fixture
@@ -46,3 +46,37 @@ def test_missing_salary_stays_missing(raw):
 
 def test_pitchers_excluded(raw):
     assert "pitch01" not in build_player_seasons(raw)["player_ID"].values
+
+
+def make_fake_fetch():
+    """A stand-in for bwar_bat() that counts how many times it's called."""
+    calls = []
+
+    def fetch():
+        calls.append(1)
+        return pd.DataFrame({"player_ID": ["sotoju01"], "year_ID": [2022], "WAR": [5.47]})
+
+    return fetch, calls
+
+
+def test_first_load_downloads_and_saves(tmp_path):
+    fetch, calls = make_fake_fetch()
+    df = load_bwar_bat(cache_dir=tmp_path, fetch=fetch)
+    assert len(calls) == 1
+    assert (tmp_path / "bwar_bat.parquet").exists()
+    assert df["WAR"].iloc[0] == pytest.approx(5.47)
+
+
+def test_second_load_uses_cache(tmp_path):
+    fetch, calls = make_fake_fetch()
+    load_bwar_bat(cache_dir=tmp_path, fetch=fetch)
+    df = load_bwar_bat(cache_dir=tmp_path, fetch=fetch)
+    assert len(calls) == 1
+    assert df["player_ID"].iloc[0] == "sotoju01"
+
+
+def test_refresh_downloads_again(tmp_path):
+    fetch, calls = make_fake_fetch()
+    load_bwar_bat(cache_dir=tmp_path, fetch=fetch)
+    load_bwar_bat(cache_dir=tmp_path, fetch=fetch, refresh=True)
+    assert len(calls) == 2
