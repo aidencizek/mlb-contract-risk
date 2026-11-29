@@ -1,0 +1,2 @@
+# Normalize line endings for CSVs exported from spreadsheets (Google Sheets writes CRLF)
+*.csv text eol=lf
