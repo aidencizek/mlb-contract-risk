@@ -1,3 +1,22 @@
 player_ID,name,first_season,team,years,total_usd,deferred_usd,opt_out_after,option_type,option_usd,option_buyout_usd,source_url,notes
 harpebr03,Bryce Harper,2019,PHI,13,330000000,0,,,,,https://docs.google.com/spreadsheets/d/1fJPeNq9uSS-7zRPljeUGibUOa67RNGpE0r4nfk6LVl8/edit?gid=1428273551#gid=1428273551,
 suzukse01,Seiya Suzuki,2027,SDP,5,110000000,0,,,,,https://docs.google.com/spreadsheets/d/1bXUPBabVf82y0m2KaZ0F9Fno9xwZ2pmepbFvMBX_TEM/edit?gid=1073900026#gid=1073900026&range=A18,
+bauerja01,Jake Bauers,2027,BOS,4,58000000,0,,,,,https://docs.google.com/spreadsheets/d/1bXUPBabVf82y0m2KaZ0F9Fno9xwZ2pmepbFvMBX_TEM/edit?gid=1073900026#gid=1073900026&range=A20,
+arraelu01,Luis Arraez,2027,NYY,3,45000000,0,,,,,https://docs.google.com/spreadsheets/d/1bXUPBabVf82y0m2KaZ0F9Fno9xwZ2pmepbFvMBX_TEM/edit?gid=1073900026#gid=1073900026&range=A25,
+chishja01,Jazz Chisholm Jr.,2027,TOR,2,34500000,0,2027,,,,https://docs.google.com/spreadsheets/d/1bXUPBabVf82y0m2KaZ0F9Fno9xwZ2pmepbFvMBX_TEM/edit?gid=1073900026#gid=1073900026&range=A33,
+stephty01,Tyler Stephenson,2027,CIN,3,30000000,0,2028,,,,https://docs.google.com/spreadsheets/d/1bXUPBabVf82y0m2KaZ0F9Fno9xwZ2pmepbFvMBX_TEM/edit?gid=1073900026#gid=1073900026&range=A35,
+bohmal01,Alec Bohm,2027,KCR,2,20000000,0,,,,,https://docs.google.com/spreadsheets/d/1bXUPBabVf82y0m2KaZ0F9Fno9xwZ2pmepbFvMBX_TEM/edit?gid=1073900026#gid=1073900026&range=A41,
+francty01,Ty France,2027,SDP,6,45000000,0,2027;2028;2029;2030;2031,,,,https://docs.google.com/spreadsheets/d/1bXUPBabVf82y0m2KaZ0F9Fno9xwZ2pmepbFvMBX_TEM/edit?gid=1073900026#gid=1073900026&range=A26,Cascading player/club options; team can void opt-outs
+dubonma01,Mauricio Dubon,2027,ATL,3,30000000,0,,,,,https://docs.google.com/spreadsheets/d/1bXUPBabVf82y0m2KaZ0F9Fno9xwZ2pmepbFvMBX_TEM/edit?gid=1073900026#gid=1073900026&range=A36,
+tuckeky01,Kyle Tucker,2026,LAD,4,240000000,30000000,2027;2028,,,,https://docs.google.com/spreadsheets/d/1bXUPBabVf82y0m2KaZ0F9Fno9xwZ2pmepbFvMBX_TEM/edit?gid=632886870#gid=632886870&range=A14,
+bregmal01,Alex Bregman,2026,CHC,5,175000000,70000000,,,,,https://docs.google.com/spreadsheets/d/1bXUPBabVf82y0m2KaZ0F9Fno9xwZ2pmepbFvMBX_TEM/edit?gid=632886870#gid=632886870&range=A16,
+bellico01,Cody Bellinger,2026,NYY,5,162500000,0,2027;2028,,,,https://docs.google.com/spreadsheets/d/1bXUPBabVf82y0m2KaZ0F9Fno9xwZ2pmepbFvMBX_TEM/edit?gid=632886870#gid=632886870&range=A17,
+alonspe01,Pete Alonso,2026,BAL,5,155000000,0,,,,,https://docs.google.com/spreadsheets/d/1bXUPBabVf82y0m2KaZ0F9Fno9xwZ2pmepbFvMBX_TEM/edit?gid=632886870#gid=632886870&range=A18,
+schwaky01,Kyle Schwarber,2026,PHI,5,150000000,0,,,,,https://docs.google.com/spreadsheets/d/1bXUPBabVf82y0m2KaZ0F9Fno9xwZ2pmepbFvMBX_TEM/edit?gid=632886870#gid=632886870&range=A19,
+bichebo01,Bo Bichette,2026,NYM,3,126000000,0,2026;2027,,,,https://docs.google.com/spreadsheets/d/1bXUPBabVf82y0m2KaZ0F9Fno9xwZ2pmepbFvMBX_TEM/edit?gid=632886870#gid=632886870&range=A21,5M buyout if he opts out
+naylojo01,Josh Naylor,2026,SEA,5,92500000,0,,,,,https://docs.google.com/spreadsheets/d/1bXUPBabVf82y0m2KaZ0F9Fno9xwZ2pmepbFvMBX_TEM/edit?gid=632886870#gid=632886870&range=A23,
+realmjt01,JT Realmuto,2026,PHI,3,45000000,0,,,,,https://docs.google.com/spreadsheets/d/1bXUPBabVf82y0m2KaZ0F9Fno9xwZ2pmepbFvMBX_TEM/edit?gid=632886870#gid=632886870&range=A27,
+polanjo01,Jorge Polanco,2026,NYM,2,40000000,0,,,,,https://docs.google.com/spreadsheets/d/1bXUPBabVf82y0m2KaZ0F9Fno9xwZ2pmepbFvMBX_TEM/edit?gid=632886870#gid=632886870&range=A30,
+ohearry01,Ryan O'Hearn,2026,PIT,2,29000000,0,,,,,https://docs.google.com/spreadsheets/d/1bXUPBabVf82y0m2KaZ0F9Fno9xwZ2pmepbFvMBX_TEM/edit?gid=632886870#gid=632886870&range=A32,
+yastrmi01,Mike Yastrzemski,2026,ATL,2,23000000,0,,club,7000000,4000000,https://docs.google.com/spreadsheets/d/1bXUPBabVf82y0m2KaZ0F9Fno9xwZ2pmepbFvMBX_TEM/edit?gid=632886870#gid=632886870&range=A34,
+baderha01,Harrison Bader,2026,SFG,2,20500000,0,,,,,https://docs.google.com/spreadsheets/d/1bXUPBabVf82y0m2KaZ0F9Fno9xwZ2pmepbFvMBX_TEM/edit?gid=632886870#gid=632886870&range=A43,
