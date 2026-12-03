@@ -8,16 +8,40 @@ Front offices care about the **range of outcomes**: How likely is this deal to g
 This project simulates thousands of possible career paths for a free agent, using aging curves, injury and missed-time risk, and
 market growth, to produce a **distribution of surplus value** for any proposed contract.
 
+## How It Works
+
+Each player has a hidden **true talent**, split into batting, baserunning and defense, that ages from season to season.
+Each simulated season equals that talent multiplied by playing time, plus single-season luck. The resulting WAR is priced
+at the market rate per win and compared with the contract, including opt-outs, options, and deferred money. The full
+specification is in [docs/model.md](docs/model.md).
+
 ## Status
 🚧 In development. v1 targets free-agent position players.
 
 ## Planned v1
-- [ ] Data pipeline (pybaseball + historical contracts)
-- [ ] Aging curve model
-- [ ] Missed-time / injury model
-- [ ] Monte Carlo contract simulator
-- [ ] Backtest on 2015-2020 free agent classes
+- [x] Data pipeline (Baseball Reference WAR via pybaseball, cached locally)
+- [x] Free-agent contract dataset, 2021-2027, with validator
+- [x] Delta-method aging curve
+- [ ] Aging curves by component, with smoothing
+- [ ] Talent drift vs. single-season luck
+- [ ] Playing-time and missed-time model
+- [ ] Starting talent (Marcel-style projection)
+- [ ] Market price per WAR
+- [ ] Monte Carlo contract simulator with opt-outs and options
+- [ ] Backtest on 2015-2020 free-agent classes
 - [ ] Streamlit dashboard
+
+## Project Structure
+```
+src/contract_risk/
+  data.py        Download, cache and clean Baseball Reference WAR
+  contracts.py   Load and validate the contracts dataset
+  lookup.py      Find Baseball Reference player IDs by name
+  aging.py       Year-to-year aging curves
+data/contracts/  Hand-entered free-agent contracts
+docs/            Model specification
+tests/           Unit tests (pytest)
+```
 
 ## Setup
 ```bash
@@ -28,4 +52,4 @@ pytest
 ```
 
 ## Roadmap
-Pitchers · opt-out and buyout valuation · extension vs. arbitration tool
+Pitchers · Statcast skill indicators · NPB/KBO signings · extension vs. arbitration tool
