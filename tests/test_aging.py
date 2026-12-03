@@ -1,0 +1,71 @@
+import pandas as pd
+import pytest
+
+from contract_risk.aging import aging_curve, season_pairs
+
+
+@pytest.fixture
+def seasons():
+    """Player A plays 2018, 2019, then skips 2020 and returns in 2021. Player B
+    plays once."""
+    return pd.DataFrame(
+        {
+            "player_ID": ["a01", "a01", "a01", "b01"],
+            "year_ID": [2018, 2019, 2021, 2019],
+            "age": [27.0, 28.0, 30.0, 25.0],
+            "PA": [600, 500, 300, 400],
+            "WAR": [4.0, 3.0, 1.0, 2.0],
+            "games_share": [0.95, 0.80, 0.50, 0.70],
+        }
+    )
+
+
+def test_only_back_to_back_seasons_are_paired(seasons):
+    pairs = season_pairs(seasons)
+    assert len(pairs) == 1
+    assert pairs.iloc[0]["year_ID"] == 2018
+
+
+def test_pair_carries_both_seasons(seasons):
+    pair = season_pairs(seasons).iloc[0]
+    assert pair["age_1"] == 27
+    assert pair["age_2"] == 28
+    assert pair["WAR_1"] == 4.0
+    assert pair["WAR_2"] == 3.0
+    assert pair["PA_2"] == 500
+    assert pair["games_share_2"] == pytest.approx(0.80)
+
+
+@pytest.fixture
+def pairs():
+    """Three usable pairs at age 27, one with too few PA, and one at age 33."""
+    return pd.DataFrame(
+        {
+            "age_1": [27.0, 27.0, 27.0, 33.0],
+            "PA_1": [600, 200, 600, 500],
+            "PA_2": [600, 200, 50, 500],
+            "WAR_1": [6.0, 1.0, 5.0, 2.0],
+            "WAR_2": [3.0, 1.0, -1.0, 1.0],
+        }
+    )
+
+
+def test_low_pa_pairs_are_dropped(pairs):
+    curve = aging_curve(pairs, min_pairs=1).set_index("age")
+    assert curve.loc[27, "n_pairs"] == 2
+
+
+def test_delta_is_pa_weighted(pairs):
+    curve = aging_curve(pairs, min_pairs=1).set_index("age")
+    assert curve.loc[27, "delta"] == pytest.approx(-2.25)
+    assert curve.loc[33, "delta"] == pytest.approx(-1.2)
+
+
+def test_sd_is_pa_weighted(pairs):
+    curve = aging_curve(pairs, min_pairs=1).set_index("age")
+    assert curve.loc[27, "sd"] == pytest.approx((6.75 - 2.25**2) ** 0.5)
+
+
+def test_sparse_ages_are_dropped(pairs):
+    curve = aging_curve(pairs, min_pairs=2)
+    assert list(curve["age"]) == [27]
