@@ -51,7 +51,7 @@ plate appearances (PA), because they age at different rates:
 |---|---|---|
 | Batting | `runs_bat` | Holds up into the early 30s |
 | Baserunning | `runs_br`, `runs_dp` | Speed declines from the mid-20s |
-| Defense | `runs_field`, `runs_position` | Declines early; position changes move both columns together |
+| Defense | `runs_defense`, `runs_position` | Declines early; position changes move both columns together |
 
 A season's WAR is its runs above replacement divided by runs per win (RPW):
 

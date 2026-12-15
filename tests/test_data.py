@@ -19,6 +19,12 @@ def raw():
             "PA": [436, 228, 150, 0],
             "salary": [17_100_000.0, None, None, 5_000_000.0],
             "WAR": [3.73, 1.74, 0.5, 0.0],
+            "runs_bat": [20.0, 10.0, 2.0, 0.0],
+            "runs_br": [2.0, 1.0, 0.0, 0.0],
+            "runs_dp": [0.0, -1.0, 0.0, 0.0],
+            "runs_defense": [-3.0, -2.0, 1.0, 0.0],
+            "runs_position": [-4.0, -2.0, 1.0, 0.0],
+            "runs_replacement": [15.0, 8.0, 5.0, 0.0],
         }
     )
 
@@ -52,6 +58,20 @@ def test_missing_salary_stays_missing(raw):
 
 def test_pitchers_excluded(raw):
     assert "pitch01" not in build_player_seasons(raw)["player_ID"].values
+
+
+def test_component_runs_combine_columns_and_stints(raw):
+    soto = build_player_seasons(raw).set_index("player_ID").loc["sotoju01"]
+    assert soto["bat_runs"] == 30
+    assert soto["br_runs"] == 2
+    assert soto["def_runs"] == -11
+    assert soto["rep_runs"] == 23
+
+
+def test_raw_run_columns_are_dropped(raw):
+    columns = build_player_seasons(raw).columns
+    assert "runs_dp" not in columns
+    assert "runs_replacement" not in columns
 
 
 def make_fake_fetch():
