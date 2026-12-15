@@ -11,6 +11,12 @@ RAW_DIR = PROJECT_ROOT / "data" / "raw"
 MODERN_START = 1995
 FULL_SEASON_GAMES = 162
 SHORT_SEASON_GAMES = {1995: 144, 2020: 60}
+COMPONENTS = {
+    "bat": ["runs_bat"],
+    "br": ["runs_br", "runs_dp"],
+    "def": ["runs_defense", "runs_position"],
+}
+RAW_RUN_COLUMNS = [col for cols in COMPONENTS.values() for col in cols] + ["runs_replacement"]
 
 
 def download_bwar_bat() -> pd.DataFrame:
@@ -51,16 +57,24 @@ def build_player_seasons(raw: pd.DataFrame) -> pd.DataFrame:
     a player's salary on only one stint, so salary uses max: it skips NaN, and it
     stays NaN when no salary is known (sum would wrongly turn that into 0).
     Age (as of June 30) is the same on every stint, so the first one is kept.
+
+    Run columns are combined into the model's components: bat_runs, br_runs, and
+    def_runs (runs above average), plus rep_runs (replacement-level runs).
     """
     hitters = raw[raw["pitcher"] == "N"]
-    return hitters.groupby(["player_ID", "name_common", "year_ID"], as_index=False).agg(
+    seasons = hitters.groupby(["player_ID", "name_common", "year_ID"], as_index=False).agg(
         age=("age", "first"),
         G=("G", "sum"),
         PA=("PA", "sum"),
         WAR=("WAR", "sum"),
         salary=("salary", "max"),
         n_teams=("team_ID", "nunique"),
+        **{col: (col, "sum") for col in RAW_RUN_COLUMNS},
     )
+    for name, cols in COMPONENTS.items():
+        seasons[f"{name}_runs"] = seasons[cols].sum(axis=1)
+    seasons["rep_runs"] = seasons["runs_replacement"]
+    return seasons.drop(columns=RAW_RUN_COLUMNS)
 
 
 def modern_seasons(seasons: pd.DataFrame, start_year: int = MODERN_START) -> pd.DataFrame:
