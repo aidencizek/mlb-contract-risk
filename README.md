@@ -22,7 +22,7 @@ specification is in [docs/model.md](docs/model.md).
 - [x] Data pipeline (Baseball Reference WAR via pybaseball, cached locally)
 - [x] Free-agent contract dataset, 2021-2027, with validator
 - [x] Delta-method aging curve
-- [ ] Aging curves by component, with smoothing
+- [x] Aging curves by component, with smoothing
 - [ ] Talent drift vs. single-season luck
 - [ ] Playing-time and missed-time model
 - [ ] Starting talent (Marcel-style projection)

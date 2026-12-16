@@ -49,9 +49,9 @@ plate appearances (PA), because they age at different rates:
 
 | Component | Baseball Reference columns | Why it is separate |
 |---|---|---|
-| Batting | `runs_bat` | Holds up into the early 30s |
-| Baserunning | `runs_br`, `runs_dp` | Speed declines from the mid-20s |
-| Defense | `runs_defense`, `runs_position` | Declines early; position changes move both columns together |
+| Batting | `runs_bat` | Improves until about age 24, then declines faster each year; the largest source of decline |
+| Baserunning | `runs_br`, `runs_dp` | Small, steady decline at every age |
+| Defense | `runs_defense`, `runs_position` | Declines gradually from the early 20s; position changes move both columns together |
 
 A season's WAR is its runs above replacement divided by runs per win (RPW):
 
