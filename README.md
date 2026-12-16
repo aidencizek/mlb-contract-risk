@@ -23,7 +23,7 @@ specification is in [docs/model.md](docs/model.md).
 - [x] Free-agent contract dataset, 2021-2027, with validator
 - [x] Delta-method aging curve
 - [x] Aging curves by component, with smoothing
-- [ ] Talent drift vs. single-season luck
+- [x] Talent drift vs. single-season luck
 - [ ] Playing-time and missed-time model
 - [ ] Starting talent (Marcel-style projection)
 - [ ] Market price per WAR

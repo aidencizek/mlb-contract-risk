@@ -84,3 +84,44 @@ def smooth_curve(curve: pd.DataFrame, ages: Iterable[int]) -> pd.Series:
     )
     index = pd.Index(ages, name="age")
     return pd.Series(fit(index.to_numpy(dtype=float)), index=index, name="delta")
+
+
+def unexpected_changes(
+    pairs: pd.DataFrame, expected: pd.Series, value: str = "WAR", min_pa: int = 400
+) -> pd.DataFrame:
+    """Each player's yearly change in a stat per 600 PA, minus what aging predicts.
+
+    `expected` is the output of smooth_curve() for the same stat. Both seasons need
+    at least min_pa plate appearances. year_ID is the first season of the pair.
+    """
+    both = pairs[(pairs["PA_1"] >= min_pa) & (pairs["PA_2"] >= min_pa)]
+    rate_1 = both[f"{value}_1"] / both["PA_1"] * PA_PER_SEASON
+    rate_2 = both[f"{value}_2"] / both["PA_2"] * PA_PER_SEASON
+    aging = both["age_1"].astype(int).map(expected)
+    return both[["player_ID", "year_ID"]].assign(change=rate_2 - rate_1 - aging)
+
+
+def drift_and_luck(changes: pd.DataFrame) -> pd.Series:
+    """Split unexpected changes into lasting talent drift and one-season luck.
+
+    A lucky season pushes the change into it up and the change out of it down by the
+    same amount, so luck makes back-to-back changes move in opposite directions.
+    Talent drift does not. With cov the covariance of back-to-back changes:
+        luck variance = -cov
+        drift variance = var + 2 * cov
+
+    Returns both as standard deviations per 600 PA, plus n, the number of
+    three-season runs used.
+    """
+    following = changes.assign(year_ID=changes["year_ID"] - 1)
+    runs = changes.merge(following, on=["player_ID", "year_ID"], suffixes=("_1", "_2"))
+    matrix = np.cov(runs["change_1"], runs["change_2"])
+    var = (matrix[0, 0] + matrix[1, 1]) / 2
+    cov = matrix[0, 1]
+    return pd.Series(
+        {
+            "drift": np.sqrt(max(var + 2 * cov, 0)),
+            "luck": np.sqrt(max(-cov, 0)),
+            "n": len(runs),
+        }
+    )
