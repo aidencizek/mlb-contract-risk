@@ -34,13 +34,14 @@ specification is in [docs/model.md](docs/model.md).
 ## Project Structure
 ```
 src/contract_risk/
-  data.py        Download, cache and clean Baseball Reference WAR
-  contracts.py   Load and validate the contracts dataset
-  lookup.py      Find Baseball Reference player IDs by name
-  aging.py       Year-to-year aging curves
-data/contracts/  Hand-entered free-agent contracts
-docs/            Model specification
-tests/           Unit tests (pytest)
+  data.py           Download, cache and clean Baseball Reference WAR
+  contracts.py      Load and validate the contracts dataset
+  lookup.py         Find Baseball Reference player IDs by name
+  aging.py          Year-to-year aging curves
+  playing_time.py   How much of next season a player plays
+  data/contracts/  Hand-entered free-agent contracts
+  docs/            Model specification
+  tests/           Unit tests (pytest)
 ```
 
 ## Setup
