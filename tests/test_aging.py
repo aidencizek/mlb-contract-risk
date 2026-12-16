@@ -1,7 +1,14 @@
+import numpy as np
 import pandas as pd
 import pytest
 
-from contract_risk.aging import aging_curve, season_pairs, smooth_curve
+from contract_risk.aging import (
+    aging_curve,
+    drift_and_luck,
+    season_pairs,
+    smooth_curve,
+    unexpected_changes,
+)
 
 
 @pytest.fixture
@@ -105,3 +112,46 @@ def test_smoothing_trusts_ages_with_more_pairs():
     smooth = smooth_curve(curve, ages=[28, 32])
     assert smooth.loc[28] == pytest.approx(0.0, abs=0.1)
     assert smooth.loc[32] > -1.0
+
+
+def test_unexpected_change_removes_aging(pairs):
+    pairs = pairs.assign(player_ID=["a", "b", "c", "d"], year_ID=2018)
+    expected = pd.Series({27: -0.5, 33: -0.7})
+    changes = unexpected_changes(pairs, expected).set_index("player_ID")["change"]
+    assert list(changes.index) == ["a", "d"]
+    assert changes["a"] == pytest.approx(-2.5)
+    assert changes["d"] == pytest.approx(-0.5)
+
+
+def simulated_changes(drift, luck, n_players=20_000):
+    """Yearly changes for made-up players whose true drift and luck are known."""
+    rng = np.random.default_rng(0)
+    talent = np.cumsum(rng.normal(0, drift, (n_players, 3)), axis=1)
+    observed = talent + rng.normal(0, luck, (n_players, 3))
+    change = np.diff(observed, axis=1)
+    return pd.DataFrame(
+        {
+            "player_ID": np.repeat(np.arange(n_players), 2),
+            "year_ID": np.tile([2018, 2019], n_players),
+            "change": change.ravel(),
+        }
+    )
+
+
+@pytest.mark.parametrize(("drift", "luck"), [(1.0, 2.0), (2.0, 1.0)])
+def test_known_drift_and_luck_are_recovered(drift, luck):
+    result = drift_and_luck(simulated_changes(drift, luck))
+    assert result["drift"] == pytest.approx(drift, rel=0.05)
+    assert result["luck"] == pytest.approx(luck, rel=0.05)
+    assert result["n"] == 20_000
+
+
+def test_gap_years_are_not_treated_as_back_to_back():
+    changes = pd.DataFrame(
+        {
+            "player_ID": ["a", "a", "b", "b", "c", "c"],
+            "year_ID": [2015, 2016, 2015, 2016, 2015, 2018],
+            "change": [1.0, -1.0, -1.0, 1.0, 5.0, 5.0],
+        }
+    )
+    assert drift_and_luck(changes)["n"] == 2
