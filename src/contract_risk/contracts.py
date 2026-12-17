@@ -29,7 +29,7 @@ FIRST_SEASON_MIN = 2015
 FIRST_SEASON_MAX = 2027
 MIN_YEARS = 2
 MIN_TOTAL_USD = 20_000_000
-OPTION_TYPES = {"club", "player", "mutual"}
+OPTION_TYPES = {"club", "mutual"}
 
 
 def load_contracts(path: Path = CONTRACTS_PATH) -> pd.DataFrame:

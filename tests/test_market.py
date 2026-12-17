@@ -3,7 +3,14 @@ import pandas as pd
 import pytest
 
 from contract_risk import market
-from contract_risk.market import contract_seasons, price_per_war, price_range, salary_growth
+from contract_risk.careers import Careers
+from contract_risk.market import (
+    contract_seasons,
+    deferral_factor,
+    price_per_war,
+    price_range,
+    salary_growth,
+)
 
 
 def fairly_priced(price=10.0, growth=0.04, season=2027):
@@ -44,11 +51,18 @@ def test_salary_growth_ignores_smaller_and_missing_salaries():
 
 
 def test_contract_seasons_lists_each_year(monkeypatch):
-    monkeypatch.setattr(market, "simulate_war", lambda *args: np.array([[3.0, 1.0], [5.0, 2.0]]))
+    war = np.array([[3.0, 1.0], [5.0, 2.0]])
+    monkeypatch.setattr(market, "simulate_careers", lambda *args: Careers(war, war, war, war))
     contracts = pd.DataFrame(
         {"player_ID": ["a"], "first_season": [2026], "years": [2], "total_usd": [30.0]}
-    )
+    ).assign(deferred_usd=0.0)
     table = contract_seasons(contracts, model=None, rng=None)
     assert table["season"].tolist() == [2026, 2027]
     assert table["salary"].tolist() == [15.0, 15.0]
     assert table["war"].tolist() == [4.0, 1.5]
+
+
+def test_deferred_money_costs_less():
+    contract = pd.Series({"total_usd": 100.0, "deferred_usd": 50.0})
+    assert deferral_factor(contract, discount=0.0) == 1
+    assert deferral_factor(contract, discount=0.05) == pytest.approx(0.5 + 0.5 / 1.05**10)
