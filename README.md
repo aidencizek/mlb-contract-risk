@@ -26,6 +26,7 @@ specification is in [docs/model.md](docs/model.md).
 - [x] Talent drift vs. single-season luck
 - [x] Playing-time and missed-time model
 - [x] Starting talent (Marcel-style projection)
+- [x] Aging curve corrected for luck
 - [ ] Market price per WAR
 - [ ] Monte Carlo contract simulator with opt-outs and options
 - [ ] Backtest on 2015-2020 free-agent classes
@@ -40,6 +41,7 @@ src/contract_risk/
   aging.py          Year-to-year aging curves
   playing_time.py   How much of next season a player plays
   talent.py         Marcel-style starting talent
+  fitting.py        Fits aging and talent together
 data/contracts/     Hand-entered free-agent contracts
 docs/               Model specification
 tests/              Unit tests (pytest)
