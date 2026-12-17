@@ -15,12 +15,26 @@ Each simulated season equals that talent multiplied by playing time, plus single
 at the market rate per win and compared with the contract, including opt-outs, options, and deferred money. The full
 specification is in [docs/model.md](docs/model.md).
 
+## Backtest
+
+The model was fitted only on seasons through 2014, then used to project the 53
+free-agent hitters who signed from 2015 to 2020. Compared with the WAR they produced:
+
+| | Model | Naive projection |
+|---|---|---|
+| Projected WAR (actual: 268) | 391 | 404 |
+| Actual inside the 80% range | 58% (target: 80%) | n/a |
+| CRPS, lower is better | 3.51 | 6.07 |
+
+The model has about half the naive projection's error, but it projects too much WAR
+and its ranges are too narrow. Details are in [docs/model.md](docs/model.md#12-validation).
+
 ## Status
 🚧 In development. v1 targets free-agent position players.
 
 ## Planned v1
 - [x] Data pipeline (Baseball Reference WAR via pybaseball, cached locally)
-- [x] Free-agent contract dataset, 2021-2027, with validator
+- [x] Free-agent contract dataset, 2015-2027, with validator
 - [x] Delta-method aging curve
 - [x] Aging curves by component, with smoothing
 - [x] Talent drift vs. single-season luck
@@ -29,7 +43,7 @@ specification is in [docs/model.md](docs/model.md).
 - [x] Aging curve corrected for luck
 - [x] Market price per WAR
 - [x] Monte Carlo contract simulator with opt-outs and options
-- [ ] Backtest on 2015-2020 free-agent classes
+- [x] Backtest on 2015-2020 free-agent classes
 - [ ] Streamlit dashboard
 
 ## Project Structure
@@ -45,6 +59,7 @@ src/contract_risk/
   careers.py        Simulates future seasons of WAR
   market.py         Market price per WAR and its growth
   simulator.py      Surplus-value distribution for a contract
+  backtest.py       Scores past projections against what happened
 data/contracts/     Hand-entered free-agent contracts
 docs/               Model specification
 tests/              Unit tests (pytest)
