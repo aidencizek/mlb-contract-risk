@@ -58,7 +58,7 @@ A season's WAR is its runs above replacement divided by runs per win (RPW):
 $$\text{WAR} = \frac{1}{\text{RPW}} \cdot \frac{PA}{600} \left( r_{\text{bat}} + r_{\text{br}} + r_{\text{def}} + r_{\text{rep}} \right)$$
 
 where $r_{\text{rep}}$ is replacement-level runs per 600 PA. Both RPW and
-$r_{\text{rep}}$ are measured from the data.
+$r_{\text{rep}}$ are measured from regulars (400+ PA) in the latest three seasons.
 
 ## 5. Starting Talent
 
@@ -121,7 +121,7 @@ and similar estimated talent. The age range widens when fewer than 50 seasons ma
 Missed seasons count as a `games_share` of zero. Drawing from real seasons keeps the actual
 pattern of injuries, including the rare lost season, without assuming a bell curve.
 Weaker players lose playing time because the matched historical players did. PA equals
-`games_share` multiplied by the player's recent PA per full season.
+`games_share` multiplied by the player's PA per game over the last three seasons, times 162.
 
 ## 9. Season Outcome
 
@@ -136,10 +136,13 @@ the backtest compares against the WAR players actually accumulated.
 
 The team's surplus on one path is
 
-$$S = \sum_{t=1}^{T} \frac{\text{WAR}_t \, P_t - \text{Salary}_t}{(1 + d)^t}, \qquad P_t = P_0 (1 + g)^t$$
+$$S = \sum_{t=1}^{T} \frac{\text{WAR}_t \, P_t - \text{Salary}_t}{(1 + d)^t}, \qquad P_t = P_1 (1 + g)^{t-1}$$
 
-- $P_0$, the market price of one win, is estimated from recent free-agent contracts,
-and $g$ is its historical growth rate.
+- $P_1$ is the market price of one win in the contract's first season. It is the price
+at which free-agent contracts from the latest three classes, taken together, cost exactly
+what their expected WAR is worth. Expected WAR comes from this same model.
+- $g$ is the yearly growth in that price, measured from the average salary of the 100
+highest-paid hitters since 2010.
 - $d$ is the team's discount rate, set at 5 percent, with results also shown at
 other rates.
 - Salary is spread evenly over the guaranteed years. Deferred money is discounted to
@@ -164,7 +167,7 @@ the bad ones. A single-number model cannot show this.
 | $\tau_c$, $\sigma_c$ | Talent drift, season luck | Covariance of consecutive changes | 5 |
 | `games_share` draws | Playing time | Matched historical seasons | 5 |
 | $R_c$ | Pull toward average | Grid search on next-season error | 5 |
-| $P_0$, $g$ | Price of a win and its growth | Free-agent contracts | 6 |
+| $P_1$, $g$ | Price of a win and its growth | Recent free-agent contracts; top-100 salaries | 6 |
 | $d$ | Discount rate | Assumption (5 percent) | 7 |
 
 ## 12. Validation
@@ -193,6 +196,11 @@ defense together.
 differently.
 - Fitted on 1995-2014, the corrected aging curve ran optimistic for good regulars
 from 2015 to 2020, while the delta method ran pessimistic. The backtest scores both.
+- The price of a win uses only contracts of at least 2 years and 20 million dollars,
+so it runs higher than a price based on all signings. It also ignores the value of
+opt-outs and options, and counts deferred money as if it were paid on time.
+- Players who signed from 2021 to 2026 have so far produced about 20 percent less
+WAR than projected. Their playing time matched, so the gap is in performance.
 - Statcast skill measures (expected wOBA, barrel rate, sprint speed) begin in 2015
 and are planned for v2, along with pitchers and NPB/KBO signings.
 
