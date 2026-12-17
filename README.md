@@ -24,7 +24,7 @@ specification is in [docs/model.md](docs/model.md).
 - [x] Delta-method aging curve
 - [x] Aging curves by component, with smoothing
 - [x] Talent drift vs. single-season luck
-- [ ] Playing-time and missed-time model
+- [x] Playing-time and missed-time model
 - [x] Starting talent (Marcel-style projection)
 - [ ] Market price per WAR
 - [ ] Monte Carlo contract simulator with opt-outs and options

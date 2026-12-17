@@ -107,12 +107,13 @@ least 400 PA each, so $\sigma$ describes the luck in a full season.
 ## 8. Playing Time
 
 Next season's `games_share` is drawn from real seasons that followed a similar
-situation: the same age (within one year), a similar `games_share` the year before,
-and the same side of replacement level. Drawing from real seasons keeps the actual
+situation: the same age (within one year), whether the player played this season, a
+similar two-season average of `games_share` with the recent season counted double,
+and similar estimated talent. The age range widens when fewer than 50 seasons match.
+Missed seasons count as a `games_share` of zero. Drawing from real seasons keeps the actual
 pattern of injuries, including the rare lost season, without assuming a bell curve.
-Players who fall below replacement level lose playing time because the matched
-historical players did. PA equals `games_share` multiplied by the player's recent PA
-per full season.
+Weaker players lose playing time because the matched historical players did. PA equals
+`games_share` multiplied by the player's recent PA per full season.
 
 ## 9. Season Outcome
 
