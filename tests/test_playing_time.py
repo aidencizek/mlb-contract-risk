@@ -65,7 +65,7 @@ def test_match_group_separates_each_situation():
         recent=np.array([0.95, 0.95, 0.40, 0.30]),
         talent=np.array([20.0, -10.0, 20.0, 20.0]),
     )
-    assert groups.tolist() == [143, 140, 113, 13]
+    assert groups.tolist() == [143, 140, 113, 11]
 
 
 def test_comparable_seasons_uses_total_talent(seasons):

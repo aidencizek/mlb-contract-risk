@@ -49,9 +49,9 @@ plate appearances (PA), because they age at different rates:
 
 | Component | Baseball Reference columns | Why it is separate |
 |---|---|---|
-| Batting | `runs_bat` | Improves until about age 24, then declines faster each year; the largest source of decline |
-| Baserunning | `runs_br`, `runs_dp` | Small, steady decline at every age |
-| Defense | `runs_defense`, `runs_position` | Declines gradually from the early 20s; position changes move both columns together |
+| Batting | `runs_bat` | Improves until about age 26, then declines faster each year; the largest source of decline |
+| Baserunning | `runs_br`, `runs_dp` | Declines slightly from the mid-20s |
+| Defense | `runs_defense`, `runs_position` | Declines gradually from the mid-20s; position changes move both columns together |
 
 A season's WAR is its runs above replacement divided by runs per win (RPW):
 
@@ -73,6 +73,8 @@ Noisier components receive a larger $R_c$. Each $R_c$ is chosen to minimize
 next-season prediction error, using 1995-2014 seasons for the backtest and all
 seasons for current evaluations.
 
+Older seasons are first adjusted for the aging that has happened since, using the curve from section 6.
+
 ## 6. Aging
 
 Each season, talent moves by an age-specific average change plus random drift:
@@ -87,6 +89,12 @@ $$h = \frac{2 \, PA_1 \, PA_2}{PA_1 + PA_2}$$
 
 The raw curve is noisy from one age to the next, so it is smoothed with a quadratic
 fit in age, weighted by the number of pairs at each age.
+
+The delta method overstates decline, because players coming off lucky seasons keep their
+jobs and then fall back. It is therefore only the starting point. The final $\Delta_c(a)$
+compares next season's rate with estimated talent, which has most of that luck removed.
+Since talent also depends on aging, the two are fitted together over repeated rounds
+until they agree.
 
 ## 7. Separating Drift from Luck
 
@@ -152,7 +160,7 @@ the bad ones. A single-number model cannot show this.
 | Parameter | Meaning | How it is estimated | Step |
 |---|---|---|---|
 | RPW, $r_{\text{rep}}$ | Runs per win, replacement runs | Baseball Reference seasons | 5 |
-| $\Delta_c(a)$ | Average aging by component | Delta method, quadratic smoothing | 5 |
+| $\Delta_c(a)$ | Average aging by component | Fitted with talent, starting from the delta method, quadratic smoothing | 5 |
 | $\tau_c$, $\sigma_c$ | Talent drift, season luck | Covariance of consecutive changes | 5 |
 | `games_share` draws | Playing time | Matched historical seasons | 5 |
 | $R_c$ | Pull toward average | Grid search on next-season error | 5 |
@@ -183,8 +191,8 @@ these scores.
 defense together.
 - Playing time ignores detailed injury history and position; catchers age and rest
 differently.
-- The delta method can overstate decline, because players coming off lucky seasons
-keep their jobs and then fall back. Backtest calibration checks for this.
+- Fitted on 1995-2014, the corrected aging curve ran optimistic for good regulars
+from 2015 to 2020, while the delta method ran pessimistic. The backtest scores both.
 - Statcast skill measures (expected wOBA, barrel rate, sprint speed) begin in 2015
 and are planned for v2, along with pitchers and NPB/KBO signings.
 

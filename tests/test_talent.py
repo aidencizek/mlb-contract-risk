@@ -37,6 +37,26 @@ def test_player_who_missed_a_season_still_gets_a_row(seasons):
     assert totals.index.get_level_values("year_ID").max() == 2021
 
 
+def test_older_seasons_are_aged_to_today():
+    seasons = pd.DataFrame(
+        {
+            "player_ID": "a",
+            "year_ID": [2019, 2020, 2021],
+            "age": [30.0, 31.0, 32.0],
+            "PA": 600,
+            "bat_runs": 10.0,
+            "br_runs": 0.0,
+            "def_runs": 0.0,
+        }
+    )
+    aging = pd.DataFrame(
+        {"bat_runs": [-1.0, -2.0, -9.0, -9.0], "br_runs": 0.0, "def_runs": 0.0},
+        index=[30, 31, 32, 33],
+    )
+    totals = weighted_totals(seasons, aging).set_index("year_ID")
+    assert totals.loc[2021, "bat_runs"] == 5 * 10 + 4 * (10 - 2) + 3 * (10 - 1 - 2)
+
+
 def test_small_samples_are_pulled_harder_toward_average():
     totals = pd.DataFrame(
         {

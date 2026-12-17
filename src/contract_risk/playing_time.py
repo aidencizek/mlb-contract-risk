@@ -57,13 +57,12 @@ def match_group(games_share, recent, talent) -> np.ndarray:
 
     The hundreds digit is whether he played this season, the tens digit is his recent
     playing time, and the ones digit is his talent in runs above average per 600 PA.
+    Good players rarely miss a full season, so those who did share one talent group.
     """
     played = np.asarray(games_share) > 0
-    return (
-        100 * played
-        + 10 * np.digitize(recent, RECENT_SHARE_EDGES)
-        + np.digitize(talent, TALENT_EDGES)
-    )
+    tier = np.digitize(talent, TALENT_EDGES)
+    tier = np.where(played, tier, np.minimum(tier, 1))
+    return 100 * played + 10 * np.digitize(recent, RECENT_SHARE_EDGES) + tier
 
 
 def comparable_seasons(seasons: pd.DataFrame, talent: pd.DataFrame) -> pd.DataFrame:
