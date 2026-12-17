@@ -25,7 +25,7 @@ specification is in [docs/model.md](docs/model.md).
 - [x] Aging curves by component, with smoothing
 - [x] Talent drift vs. single-season luck
 - [ ] Playing-time and missed-time model
-- [ ] Starting talent (Marcel-style projection)
+- [x] Starting talent (Marcel-style projection)
 - [ ] Market price per WAR
 - [ ] Monte Carlo contract simulator with opt-outs and options
 - [ ] Backtest on 2015-2020 free-agent classes
@@ -39,9 +39,10 @@ src/contract_risk/
   lookup.py         Find Baseball Reference player IDs by name
   aging.py          Year-to-year aging curves
   playing_time.py   How much of next season a player plays
-  data/contracts/  Hand-entered free-agent contracts
-  docs/            Model specification
-  tests/           Unit tests (pytest)
+  talent.py         Marcel-style starting talent
+data/contracts/     Hand-entered free-agent contracts
+docs/               Model specification
+tests/              Unit tests (pytest)
 ```
 
 ## Setup

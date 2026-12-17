@@ -70,7 +70,8 @@ performance:
 $$\hat{r}_c = \frac{\sum_{k=1}^{3} w_k \, PA_k \, r_{c,k}}{\sum_{k=1}^{3} w_k \, PA_k + R_c}, \qquad w = (5, 4, 3)$$
 
 Noisier components receive a larger $R_c$. Each $R_c$ is chosen to minimize
-next-season prediction error on 1995-2014 seasons.
+next-season prediction error, using 1995-2014 seasons for the backtest and all
+seasons for current evaluations.
 
 ## 6. Aging
 
@@ -172,8 +173,8 @@ probability score (CRPS).
 - **Baseline.** A naive projection (last season's WAR, minus 0.5 per year, at full
 playing time). The model must beat it.
 
-A new input, such as a Statcast measure, stays in the model only if it improves these
-scores.
+A new input, such as a Statcast measure, stays in the model only if it improves
+these scores.
 
 ## 13. Limitations and v2
 
