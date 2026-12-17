@@ -27,7 +27,7 @@ specification is in [docs/model.md](docs/model.md).
 - [x] Playing-time and missed-time model
 - [x] Starting talent (Marcel-style projection)
 - [x] Aging curve corrected for luck
-- [ ] Market price per WAR
+- [x] Market price per WAR
 - [ ] Monte Carlo contract simulator with opt-outs and options
 - [ ] Backtest on 2015-2020 free-agent classes
 - [ ] Streamlit dashboard
@@ -42,6 +42,8 @@ src/contract_risk/
   playing_time.py   How much of next season a player plays
   talent.py         Marcel-style starting talent
   fitting.py        Fits aging and talent together
+  careers.py        Simulates future seasons of WAR
+  market.py         Market price per WAR and its growth
 data/contracts/     Hand-entered free-agent contracts
 docs/               Model specification
 tests/              Unit tests (pytest)

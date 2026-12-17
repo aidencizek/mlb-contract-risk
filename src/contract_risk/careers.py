@@ -1,0 +1,103 @@
+"""Simulate the rest of a hitter's career, one season at a time."""
+
+from dataclasses import dataclass
+
+import numpy as np
+import pandas as pd
+
+from contract_risk.aging import PA_PER_SEASON, drift_and_luck, season_pairs, unexpected_changes
+from contract_risk.data import FULL_SEASON_GAMES
+from contract_risk.fitting import fit_aging_and_talent
+from contract_risk.playing_time import (
+    comparable_seasons,
+    draw_next_shares,
+    match_group,
+    recent_share,
+)
+from contract_risk.talent import KEYS, RUN_COLUMNS, talent_estimates, weighted_totals
+
+REGULAR_PA = 400
+RECENT_SEASONS = 3
+
+
+@dataclass
+class CareerModel:
+    """Everything the simulation needs, estimated from one set of seasons."""
+
+    seasons: pd.DataFrame
+    talent: pd.DataFrame
+    aging: pd.DataFrame
+    drift: pd.Series
+    pool: pd.DataFrame
+    replacement_runs: float
+    runs_per_win: float
+
+
+def run_values(seasons: pd.DataFrame) -> tuple[float, float]:
+    """Measure replacement-level runs per 600 PA and runs per win.
+
+    Uses regulars (400+ PA) from the last three seasons, since both move with scoring.
+    """
+    recent = seasons["year_ID"] > seasons["year_ID"].max() - RECENT_SEASONS
+    regulars = seasons[recent & (seasons["PA"] >= REGULAR_PA)]
+    replacement = regulars["rep_runs"].sum()
+    runs = regulars[RUN_COLUMNS].sum().sum() + replacement
+    return replacement / regulars["PA"].sum() * PA_PER_SEASON, runs / regulars["WAR"].sum()
+
+
+def fit_career_model(seasons: pd.DataFrame) -> CareerModel:
+    """Estimate every part of the career model from the output of modern_seasons()."""
+    aging, regression = fit_aging_and_talent(seasons)
+    talent = talent_estimates(weighted_totals(seasons, aging), regression)
+    pairs = season_pairs(seasons)
+    drift = pd.Series(
+        {c: drift_and_luck(unexpected_changes(pairs, aging[c], c))["drift"] for c in RUN_COLUMNS}
+    )
+    pool = comparable_seasons(seasons, talent)
+    replacement_runs, runs_per_win = run_values(seasons)
+    return CareerModel(seasons, talent, aging, drift, pool, replacement_runs, runs_per_win)
+
+
+def simulate_war(
+    model: CareerModel,
+    player_id: str,
+    first_season: int,
+    years: int,
+    rng: np.random.Generator,
+    n_paths: int = 2_000,
+) -> np.ndarray:
+    """Simulate a player's WAR for `years` seasons starting with first_season.
+
+    Only his seasons before first_season are used. Each season his talent ages and
+    drifts, and his playing time is drawn from comparable players. Single-season luck
+    is left out because it averages to zero.
+
+    Returns one row per simulated career and one column per season.
+    """
+    year = first_season - 1
+    start = model.talent[(model.talent[KEYS] == [player_id, year]).all(axis=1)]
+    if start.empty:
+        raise ValueError(f"{player_id} has no MLB seasons in the three years before {first_season}")
+    history = model.seasons[
+        (model.seasons["player_ID"] == player_id) & (model.seasons["year_ID"] <= year)
+    ].set_index("year_ID")
+    age = int(history["age"].iloc[-1]) + year - history.index[-1]
+
+    # PA per game, not per games_share: 60 games was a full season in 2020.
+    recent = history[history.index > year - RECENT_SEASONS]
+    full_season_pa = recent["PA"].sum() / recent["G"].sum() * FULL_SEASON_GAMES
+
+    talent = np.tile(start[RUN_COLUMNS].to_numpy(), (n_paths, 1))
+    share = np.full(n_paths, history["games_share"].get(year, 0.0))
+    previous = np.full(n_paths, history["games_share"].get(year - 1, 0.0))
+
+    war = np.empty((n_paths, years))
+    for i in range(years):
+        groups = match_group(share, recent_share(share, previous), talent.sum(axis=1))
+        previous, share = share, draw_next_shares(model.pool, age, groups, rng)
+        talent = talent + model.aging.loc[age, RUN_COLUMNS].to_numpy()
+        talent = talent + rng.normal(0, model.drift[RUN_COLUMNS], talent.shape)
+        age += 1
+        runs = talent.sum(axis=1) + model.replacement_runs
+        war[:, i] = share * full_season_pa / PA_PER_SEASON * runs / model.runs_per_win
+    return war
