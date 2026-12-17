@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from contract_risk.careers import CareerModel, run_values, simulate_war
+from contract_risk.careers import CareerModel, run_values, simulate_careers
 from contract_risk.playing_time import match_group
 from contract_risk.talent import RUN_COLUMNS
 
@@ -30,12 +30,12 @@ def model():
     pool = pd.DataFrame(
         {"age": 31.0, "group": match_group([1.0, 1.0], [1.0, 1.0], [0.0, 10.0]), "next_share": 1.0}
     )
-    drift = pd.Series(0.0, index=RUN_COLUMNS)
-    return CareerModel(seasons, talent, aging, drift, pool, 20.0, 10.0)
+    none = pd.Series(0.0, index=RUN_COLUMNS)
+    return CareerModel(seasons, talent, aging, none.copy(), none.copy(), pool, 20.0, 10.0)
 
 
 def test_war_follows_talent_aging_and_playing_time(model):
-    war = simulate_war(model, "a", 2022, 2, np.random.default_rng(0), n_paths=5)
+    war = simulate_careers(model, "a", 2022, 2, np.random.default_rng(0), n_paths=5).war
     assert war.shape == (5, 2)
     # 648 PA; 12 runs of talent less 2 per year, plus 20 replacement runs; 10 runs per win.
     assert war[:, 0] == pytest.approx(648 / 600 * (10 + 20) / 10)
@@ -44,14 +44,22 @@ def test_war_follows_talent_aging_and_playing_time(model):
 
 def test_drift_spreads_careers_out(model):
     model.drift["br_runs"] = 1.0
-    war = simulate_war(model, "a", 2022, 1, np.random.default_rng(0), n_paths=5_000)
+    war = simulate_careers(model, "a", 2022, 1, np.random.default_rng(0), n_paths=5_000).war
     assert war.mean() == pytest.approx(3.24, abs=0.01)
     assert war.std() == pytest.approx(0.108, abs=0.01)
 
 
+def test_luck_changes_war_but_not_expected_war(model):
+    model.luck["bat_runs"] = 10.0
+    careers = simulate_careers(model, "a", 2022, 1, np.random.default_rng(0), n_paths=5_000)
+    assert careers.expected_war.std() == pytest.approx(0, abs=1e-9)
+    # One win of luck in a 600 PA season, over 648 PA.
+    assert careers.war.std() == pytest.approx(np.sqrt(648 / 600), abs=0.05)
+
+
 def test_player_without_recent_seasons_is_rejected(model):
     with pytest.raises(ValueError, match="no MLB seasons"):
-        simulate_war(model, "a", 2030, 1, np.random.default_rng(0))
+        simulate_careers(model, "a", 2030, 1, np.random.default_rng(0))
 
 
 def test_run_values_use_recent_regulars():

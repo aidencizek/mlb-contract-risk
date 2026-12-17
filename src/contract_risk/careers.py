@@ -28,9 +28,20 @@ class CareerModel:
     talent: pd.DataFrame
     aging: pd.DataFrame
     drift: pd.Series
+    luck: pd.Series
     pool: pd.DataFrame
     replacement_runs: float
     runs_per_win: float
+
+
+@dataclass
+class Careers:
+    """Simulated careers: one row per career and one column per season in every array."""
+
+    talent: np.ndarray
+    share: np.ndarray
+    expected_war: np.ndarray
+    war: np.ndarray
 
 
 def run_values(seasons: pd.DataFrame) -> tuple[float, float]:
@@ -50,29 +61,36 @@ def fit_career_model(seasons: pd.DataFrame) -> CareerModel:
     aging, regression = fit_aging_and_talent(seasons)
     talent = talent_estimates(weighted_totals(seasons, aging), regression)
     pairs = season_pairs(seasons)
-    drift = pd.Series(
-        {c: drift_and_luck(unexpected_changes(pairs, aging[c], c))["drift"] for c in RUN_COLUMNS}
+    spread = pd.DataFrame(
+        {c: drift_and_luck(unexpected_changes(pairs, aging[c], c)) for c in RUN_COLUMNS}
     )
     pool = comparable_seasons(seasons, talent)
     replacement_runs, runs_per_win = run_values(seasons)
-    return CareerModel(seasons, talent, aging, drift, pool, replacement_runs, runs_per_win)
+    return CareerModel(
+        seasons=seasons,
+        talent=talent,
+        aging=aging,
+        drift=spread.loc["drift"],
+        luck=spread.loc["luck"],
+        pool=pool,
+        replacement_runs=replacement_runs,
+        runs_per_win=runs_per_win,
+    )
 
 
-def simulate_war(
+def simulate_careers(
     model: CareerModel,
     player_id: str,
     first_season: int,
     years: int,
     rng: np.random.Generator,
     n_paths: int = 2_000,
-) -> np.ndarray:
-    """Simulate a player's WAR for `years` seasons starting with first_season.
+) -> Careers:
+    """Simulate a player's next `years` seasons, starting with first_season.
 
     Only his seasons before first_season are used. Each season his talent ages and
-    drifts, and his playing time is drawn from comparable players. Single-season luck
-    is left out because it averages to zero.
-
-    Returns one row per simulated career and one column per season.
+    drifts, and his playing time is drawn from comparable players. expected_war is
+    what that talent and playing time are worth; war adds single-season luck.
     """
     year = first_season - 1
     start = model.talent[(model.talent[KEYS] == [player_id, year]).all(axis=1)]
@@ -91,13 +109,20 @@ def simulate_war(
     share = np.full(n_paths, history["games_share"].get(year, 0.0))
     previous = np.full(n_paths, history["games_share"].get(year - 1, 0.0))
 
-    war = np.empty((n_paths, years))
+    talents = np.empty((n_paths, years))
+    shares = np.empty((n_paths, years))
     for i in range(years):
         groups = match_group(share, recent_share(share, previous), talent.sum(axis=1))
         previous, share = share, draw_next_shares(model.pool, age, groups, rng)
         talent = talent + model.aging.loc[age, RUN_COLUMNS].to_numpy()
         talent = talent + rng.normal(0, model.drift[RUN_COLUMNS], talent.shape)
         age += 1
-        runs = talent.sum(axis=1) + model.replacement_runs
-        war[:, i] = share * full_season_pa / PA_PER_SEASON * runs / model.runs_per_win
-    return war
+        talents[:, i] = talent.sum(axis=1)
+        shares[:, i] = share
+
+    # Full seasons played, where 1.0 is 600 PA. Luck grows with its square root.
+    played = shares * full_season_pa / PA_PER_SEASON
+    expected_war = played * (talents + model.replacement_runs) / model.runs_per_win
+    luck = np.sqrt((model.luck**2).sum()) / model.runs_per_win
+    war = expected_war + luck * np.sqrt(played) * rng.standard_normal(played.shape)
+    return Careers(talents, shares, expected_war, war)

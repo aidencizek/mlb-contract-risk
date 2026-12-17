@@ -145,15 +145,17 @@ what their expected WAR is worth. Expected WAR comes from this same model.
 highest-paid hitters since 2010.
 - $d$ is the team's discount rate, set at 5 percent, with results also shown at
 other rates.
-- Salary is spread evenly over the guaranteed years. Deferred money is discounted to
-the year it is actually paid.
+- Salary is spread evenly over the guaranteed years. Payment dates for deferred money
+are not in the data, so each deferred dollar is assumed to be paid 10 years after the
+season it was earned.
 - **Opt-outs.** At each opt-out, the player leaves if his projected market value for
-the remaining years exceeds his remaining salary. The projection uses the path's
-current talent and average aging, not future luck. Player options are treated as
-opt-outs.
-- **Club options** are exercised when projected value exceeds the option price;
-otherwise the buyout is paid. **Mutual options** are treated as declined, as they
-almost always are in practice.
+the remaining years exceeds his remaining salary. The projection is a regression,
+across all simulated paths, of future value on current talent and playing time, so
+the decision never uses the path's own future. Player options are treated as opt-outs.
+- **Club options** are exercised when projected value exceeds the option price minus
+the buyout, since declining also costs money. The guaranteed total is assumed to
+include the buyout. **Mutual options** are treated as declined, as they almost always
+are in practice.
 
 Opt-outs make the risk one-sided: the player leaves on the good paths and stays on
 the bad ones. A single-number model cannot show this.
@@ -196,9 +198,10 @@ defense together.
 differently.
 - Fitted on 1995-2014, the corrected aging curve ran optimistic for good regulars
 from 2015 to 2020, while the delta method ran pessimistic. The backtest scores both.
-- The price of a win uses only contracts of at least 2 years and 20 million dollars,
-so it runs higher than a price based on all signings. It also ignores the value of
-opt-outs and options, and counts deferred money as if it were paid on time.
+- The price of a win uses only contracts of at least 2 years and 20 million dollars, so
+it runs higher than a price based on all signings. It also ignores the value of opt-outs
+and options.
+- Clauses that let a team void an opt-out, and options beyond the first one, are not modeled.
 - Players who signed from 2021 to 2026 have so far produced about 20 percent less
 WAR than projected. Their playing time matched, so the gap is in performance.
 - Statcast skill measures (expected wOBA, barrel rate, sprint speed) begin in 2015

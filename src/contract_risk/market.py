@@ -3,11 +3,12 @@
 import numpy as np
 import pandas as pd
 
-from contract_risk.careers import CareerModel, simulate_war
+from contract_risk.careers import CareerModel, simulate_careers
 
 DISCOUNT_RATE = 0.05
 GROWTH_START = 2010
 TOP_SALARIES = 100
+DEFERRAL_YEARS = 10
 
 
 def salary_growth(
@@ -24,21 +25,32 @@ def salary_growth(
     return np.exp(slope) - 1
 
 
+def deferral_factor(contract: pd.Series, discount: float = DISCOUNT_RATE) -> float:
+    """What each dollar of salary is worth once deferred money is counted as paid late.
+
+    The exact payment dates are not in the contracts file, so every deferred dollar is
+    assumed to be paid DEFERRAL_YEARS after the season it was earned.
+    """
+    deferred = contract["deferred_usd"] / contract["total_usd"]
+    return 1 - deferred * (1 - (1 + discount) ** -DEFERRAL_YEARS)
+
+
 def contract_seasons(
     contracts: pd.DataFrame, model: CareerModel, rng: np.random.Generator
 ) -> pd.DataFrame:
     """List every season of every contract with its salary and expected WAR.
 
     Expected WAR is the average of the simulated careers, using only what was known
-    when the contract was signed. Salary is spread evenly over the contract.
+    when the contract was signed. Salary is spread evenly over the contract and reduced
+    for deferred money.
     """
     parts = []
     for i, row in contracts.iterrows():
-        war = simulate_war(model, row["player_ID"], row["first_season"], row["years"], rng)
+        careers = simulate_careers(model, row["player_ID"], row["first_season"], row["years"], rng)
         part = pd.DataFrame({"contract": i, "year": range(1, row["years"] + 1)})
         part["season"] = row["first_season"] + part["year"] - 1
-        part["salary"] = row["total_usd"] / row["years"]
-        part["war"] = war.mean(axis=0)
+        part["salary"] = row["total_usd"] * deferral_factor(row) / row["years"]
+        part["war"] = careers.expected_war.mean(axis=0)
         parts.append(part)
     return pd.concat(parts, ignore_index=True)
 

@@ -28,7 +28,7 @@ specification is in [docs/model.md](docs/model.md).
 - [x] Starting talent (Marcel-style projection)
 - [x] Aging curve corrected for luck
 - [x] Market price per WAR
-- [ ] Monte Carlo contract simulator with opt-outs and options
+- [x] Monte Carlo contract simulator with opt-outs and options
 - [ ] Backtest on 2015-2020 free-agent classes
 - [ ] Streamlit dashboard
 
@@ -44,6 +44,7 @@ src/contract_risk/
   fitting.py        Fits aging and talent together
   careers.py        Simulates future seasons of WAR
   market.py         Market price per WAR and its growth
+  simulator.py      Surplus-value distribution for a contract
 data/contracts/     Hand-entered free-agent contracts
 docs/               Model specification
 tests/              Unit tests (pytest)
