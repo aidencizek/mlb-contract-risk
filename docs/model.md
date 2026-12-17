@@ -187,6 +187,18 @@ probability score (CRPS).
 - **Baseline.** A naive projection (last season's WAR, minus 0.5 per year, at full
 playing time). The model must beat it.
 
+**Results.** On the 53 contracts signed from 2015 to 2020 (`python -m contract_risk.backtest`):
+
+| | Corrected aging | Delta method | Naive |
+|---|---|---|---|
+| Projected WAR (actual: 268) | 391 | 305 | 404 |
+| Actual inside the 80 percent range | 58% | 60% | n/a |
+| CRPS (lower is better) | 3.51 | 3.11 | 6.07 |
+
+Both versions beat the naive projection by a wide margin, and the delta method beats
+the corrected curve. Both are poorly calibrated: the ranges are too narrow, and most
+misses are players who did worse than projected.
+
 A new input, such as a Statcast measure, stays in the model only if it improves
 these scores.
 
@@ -196,8 +208,9 @@ these scores.
 defense together.
 - Playing time ignores detailed injury history and position; catchers age and rest
 differently.
-- Fitted on 1995-2014, the corrected aging curve ran optimistic for good regulars
-from 2015 to 2020, while the delta method ran pessimistic. The backtest scores both.
+- Fitted on 1995-2014, the corrected aging curve projected 46 percent more WAR than
+the 2015-2020 free agents produced, and the delta method 14 percent more. The 80
+percent ranges held only 58 percent of results, so they are too narrow.
 - The price of a win uses only contracts of at least 2 years and 20 million dollars, so
 it runs higher than a price based on all signings. It also ignores the value of opt-outs
 and options.

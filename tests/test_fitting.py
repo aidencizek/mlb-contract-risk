@@ -58,3 +58,10 @@ def test_aging_is_next_season_minus_talent():
     assert aging.loc[30, "bat_runs"] == pytest.approx(-2.0)
     assert aging.loc[30, "br_runs"] == pytest.approx(0.0, abs=1e-9)
     assert aging.loc[30, "def_runs"] == pytest.approx(-2.0)
+
+
+def test_no_rounds_keeps_the_delta_method():
+    league = simulated_league(n_players=500)
+    delta = smooth_curve(aging_curve(season_pairs(league), "bat_runs"), [30]).loc[30]
+    aging, _ = fit_aging_and_talent(league, rounds=0)
+    assert aging.loc[30, "bat_runs"] == pytest.approx(delta)

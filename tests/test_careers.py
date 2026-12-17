@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from contract_risk.careers import CareerModel, run_values, simulate_careers
+from contract_risk.careers import CareerModel, fit_career_model, run_values, simulate_careers
 from contract_risk.playing_time import match_group
 from contract_risk.talent import RUN_COLUMNS
 
@@ -75,3 +75,33 @@ def test_run_values_use_recent_regulars():
         }
     )
     assert run_values(seasons) == pytest.approx((20.0, 10.0))
+
+
+def test_backtest_model_ignores_later_seasons():
+    rng = np.random.default_rng(0)
+    n_players, years = 400, range(2000, 2008)
+    league = pd.concat(
+        pd.DataFrame(rng.normal(0, 10, (n_players, 3)), columns=RUN_COLUMNS).assign(
+            player_ID=np.arange(n_players),
+            year_ID=year,
+            age=25.0 + year - 2000 + np.arange(n_players) % 8,
+            PA=600,
+            G=162,
+            games_share=1.0,
+            WAR=rng.normal(2, 2, n_players),
+            rep_runs=20.0,
+        )
+        for year in years
+    )
+    later = league["year_ID"] > 2004
+    changed = league.copy()
+    changed.loc[later, RUN_COLUMNS] += 30
+    before = fit_career_model(league, fit_through=2004, aging_rounds=0)
+    after = fit_career_model(changed, fit_through=2004, aging_rounds=0)
+    pd.testing.assert_frame_equal(before.aging, after.aging)
+    pd.testing.assert_frame_equal(before.pool, after.pool)
+    pd.testing.assert_series_equal(before.drift, after.drift)
+    assert before.runs_per_win == after.runs_per_win
+    # Later seasons still count as history, so a 2007 signing can be projected.
+    assert (after.talent["year_ID"] == 2007).any()
+    assert not after.talent.equals(before.talent)

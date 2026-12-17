@@ -45,19 +45,23 @@ def aging_from_talent(
     return pd.DataFrame(curves)
 
 
-def fit_aging_and_talent(seasons: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int]]:
+def fit_aging_and_talent(
+    seasons: pd.DataFrame, rounds: int = ROUNDS
+) -> tuple[pd.DataFrame, dict[str, int]]:
     """Fit the aging curves and the pull toward average so that they agree.
 
     Talent needs the aging curve, to bring older seasons up to date, and the aging
     curve needs talent, to remove luck. Starting from the delta method, each round
-    updates both, moving the curve halfway so it settles instead of bouncing.
+    updates both, moving the curve halfway so it settles instead of bouncing. With
+    rounds=0 the delta method is used as it is.
 
     Returns the aging table and the regression amounts.
     """
     pairs = season_pairs(seasons)
     aging = pd.DataFrame({c: smooth_curve(aging_curve(pairs, c), AGES) for c in RUN_COLUMNS})
-    for _ in range(ROUNDS):
-        regression = fit_regression(seasons, aging=aging)
+    regression = fit_regression(seasons, aging=aging)
+    for _ in range(rounds):
         talent = talent_estimates(weighted_totals(seasons, aging), regression)
         aging = (aging + aging_from_talent(seasons, talent)) / 2
+        regression = fit_regression(seasons, aging=aging)
     return aging, regression

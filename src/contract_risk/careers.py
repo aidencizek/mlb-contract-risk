@@ -7,7 +7,7 @@ import pandas as pd
 
 from contract_risk.aging import PA_PER_SEASON, drift_and_luck, season_pairs, unexpected_changes
 from contract_risk.data import FULL_SEASON_GAMES
-from contract_risk.fitting import fit_aging_and_talent
+from contract_risk.fitting import ROUNDS, fit_aging_and_talent
 from contract_risk.playing_time import (
     comparable_seasons,
     draw_next_shares,
@@ -56,16 +56,23 @@ def run_values(seasons: pd.DataFrame) -> tuple[float, float]:
     return replacement / regulars["PA"].sum() * PA_PER_SEASON, runs / regulars["WAR"].sum()
 
 
-def fit_career_model(seasons: pd.DataFrame) -> CareerModel:
-    """Estimate every part of the career model from the output of modern_seasons()."""
-    aging, regression = fit_aging_and_talent(seasons)
+def fit_career_model(
+    seasons: pd.DataFrame, fit_through: int | None = None, aging_rounds: int = ROUNDS
+) -> CareerModel:
+    """Estimate every part of the career model from the output of modern_seasons().
+
+    With fit_through, everything is estimated from seasons up to that year. Later seasons
+    are only used as player histories, so a backtest can start from any of them.
+    """
+    past = seasons if fit_through is None else seasons[seasons["year_ID"] <= fit_through]
+    aging, regression = fit_aging_and_talent(past, aging_rounds)
     talent = talent_estimates(weighted_totals(seasons, aging), regression)
-    pairs = season_pairs(seasons)
+    pairs = season_pairs(past)
     spread = pd.DataFrame(
         {c: drift_and_luck(unexpected_changes(pairs, aging[c], c)) for c in RUN_COLUMNS}
     )
-    pool = comparable_seasons(seasons, talent)
-    replacement_runs, runs_per_win = run_values(seasons)
+    pool = comparable_seasons(past, talent)
+    replacement_runs, runs_per_win = run_values(past)
     return CareerModel(
         seasons=seasons,
         talent=talent,
