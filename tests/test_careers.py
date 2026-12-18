@@ -2,7 +2,13 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from contract_risk.careers import CareerModel, fit_career_model, run_values, simulate_careers
+from contract_risk.careers import (
+    CareerModel,
+    fit_career_model,
+    run_values,
+    simulate_careers,
+    talent_error,
+)
 from contract_risk.playing_time import match_group
 from contract_risk.talent import RUN_COLUMNS
 
@@ -28,10 +34,16 @@ def model():
     ).assign(br_runs=0.0, def_runs=0.0)
     aging = pd.DataFrame({"bat_runs": -2.0, "br_runs": 0.0, "def_runs": 0.0}, index=range(20, 50))
     pool = pd.DataFrame(
-        {"age": 31.0, "group": match_group([1.0, 1.0], [1.0, 1.0], [0.0, 10.0]), "next_share": 1.0}
+        {
+            "age": 31.0,
+            "group": match_group([1.0] * 4, [1.0] * 4, [-10.0, 0.0, 10.0, 20.0]),
+            "next_share": 1.0,
+        }
     )
     none = pd.Series(0.0, index=RUN_COLUMNS)
-    return CareerModel(seasons, talent, aging, none.copy(), none.copy(), pool, 20.0, 10.0)
+    return CareerModel(
+        seasons, talent, aging, none.copy(), none.copy(), none.copy(), pool, 20.0, 10.0
+    )
 
 
 def test_war_follows_talent_aging_and_playing_time(model):
@@ -55,6 +67,38 @@ def test_luck_changes_war_but_not_expected_war(model):
     assert careers.expected_war.std() == pytest.approx(0, abs=1e-9)
     # One win of luck in a 600 PA season, over 648 PA.
     assert careers.war.std() == pytest.approx(np.sqrt(648 / 600), abs=0.05)
+
+
+def test_uncertain_talent_spreads_expected_war(model):
+    model.talent_error["br_runs"] = 2.0
+    careers = simulate_careers(model, "a", 2022, 1, np.random.default_rng(0), n_paths=5_000)
+    # 2 runs of uncertainty per 600 PA, over 648 PA, at 10 runs per win.
+    assert careers.expected_war.std() == pytest.approx(648 / 600 * 2 / 10, abs=0.01)
+
+
+def test_talent_error_is_the_miss_that_drift_and_luck_do_not_explain():
+    rng = np.random.default_rng(0)
+    n = 20_000
+    true_talent = rng.normal(0, 10, (n, 3))
+    estimate = true_talent + rng.normal(0, [6.0, 1.0, 3.0], (n, 3))
+    # Luck per 600 PA is 8, 2 and 4 runs. Seasons of 400 PA are luckier than 800 PA.
+    pa = rng.choice([400, 800], n)
+    luck = rng.normal(0, [8.0, 2.0, 4.0], (n, 3)) * np.sqrt(600 / pa)[:, None]
+    next_runs = (true_talent + luck) * (pa / 600)[:, None]
+    talent = pd.DataFrame(estimate, columns=RUN_COLUMNS).assign(player_ID=range(n), year_ID=2020)
+    seasons = pd.concat(
+        [
+            talent[["player_ID", "year_ID"]].assign(age=30.0, PA=600),
+            pd.DataFrame(next_runs, columns=RUN_COLUMNS).assign(
+                player_ID=range(n), year_ID=2021, age=31.0, PA=pa
+            ),
+        ]
+    )
+    aging = pd.DataFrame(0.0, index=range(20, 50), columns=RUN_COLUMNS)
+    none = pd.Series(0.0, index=RUN_COLUMNS)
+    luck_sd = pd.Series([8.0, 2.0, 4.0], index=RUN_COLUMNS)
+    errors = talent_error(seasons, talent, aging, none, luck_sd)
+    assert errors.tolist() == pytest.approx([6.0, 1.0, 3.0], abs=0.3)
 
 
 def test_player_without_recent_seasons_is_rejected(model):
