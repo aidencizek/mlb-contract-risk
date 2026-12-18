@@ -7,7 +7,7 @@ import pandas as pd
 
 from contract_risk.aging import PA_PER_SEASON, drift_and_luck, season_pairs, unexpected_changes
 from contract_risk.data import FULL_SEASON_GAMES
-from contract_risk.fitting import ROUNDS, fit_aging_and_talent
+from contract_risk.fitting import fit_aging_and_talent
 from contract_risk.playing_time import (
     comparable_seasons,
     draw_next_shares,
@@ -29,6 +29,7 @@ class CareerModel:
     aging: pd.DataFrame
     drift: pd.Series
     luck: pd.Series
+    talent_error: pd.Series
     pool: pd.DataFrame
     replacement_runs: float
     runs_per_win: float
@@ -56,13 +57,45 @@ def run_values(seasons: pd.DataFrame) -> tuple[float, float]:
     return replacement / regulars["PA"].sum() * PA_PER_SEASON, runs / regulars["WAR"].sum()
 
 
+def talent_error(
+    seasons: pd.DataFrame,
+    talent: pd.DataFrame,
+    aging: pd.DataFrame,
+    drift: pd.Series,
+    luck: pd.Series,
+) -> pd.Series:
+    """How far estimated talent is from true talent, per 600 PA, for each component.
+
+    Next season's rate misses the estimate (plus a year of aging) for three reasons:
+    the estimate was off, talent drifted, and the season was lucky. Drift and luck are
+    already known, so what remains of the miss is the estimate's own error. Uses
+    regulars (400+ PA) the following season, like drift and luck.
+    """
+    following = seasons[[*KEYS, "PA", *RUN_COLUMNS]].assign(year_ID=seasons["year_ID"] - 1)
+    both = talent.merge(seasons[[*KEYS, "age"]], on=KEYS).merge(
+        following, on=KEYS, suffixes=("", "_next")
+    )
+    both = both[both["PA"] >= REGULAR_PA]
+    errors = {}
+    for column in RUN_COLUMNS:
+        expected = both[column] + both["age"].astype(int).map(aging[column])
+        miss = both[f"{column}_next"] / both["PA"] * PA_PER_SEASON - expected
+        # Luck shrinks with playing time, so it is scaled to each season's PA.
+        known = drift[column] ** 2 + luck[column] ** 2 * (PA_PER_SEASON / both["PA"]).mean()
+        errors[column] = np.sqrt(max(miss.var() - known, 0))
+    return pd.Series(errors)
+
+
 def fit_career_model(
-    seasons: pd.DataFrame, fit_through: int | None = None, aging_rounds: int = ROUNDS
+    seasons: pd.DataFrame, fit_through: int | None = None, aging_rounds: int = 0
 ) -> CareerModel:
     """Estimate every part of the career model from the output of modern_seasons().
 
-    With fit_through, everything is estimated from seasons up to that year. Later seasons
-    are only used as player histories, so a backtest can start from any of them.
+    With fit_through, everything is estimated from seasons up to that year. Later
+    seasons are only used as player histories, so a backtest can start from any of them.
+
+    Aging uses the delta method, which beat the luck-corrected curve in the backtest.
+    Pass aging_rounds=ROUNDS from contract_risk.fitting to use the corrected curve.
     """
     past = seasons if fit_through is None else seasons[seasons["year_ID"] <= fit_through]
     aging, regression = fit_aging_and_talent(past, aging_rounds)
@@ -71,14 +104,16 @@ def fit_career_model(
     spread = pd.DataFrame(
         {c: drift_and_luck(unexpected_changes(pairs, aging[c], c)) for c in RUN_COLUMNS}
     )
+    drift, luck = spread.loc["drift"], spread.loc["luck"]
     pool = comparable_seasons(past, talent)
     replacement_runs, runs_per_win = run_values(past)
     return CareerModel(
         seasons=seasons,
         talent=talent,
         aging=aging,
-        drift=spread.loc["drift"],
-        luck=spread.loc["luck"],
+        drift=drift,
+        luck=luck,
+        talent_error=talent_error(past, talent, aging, drift, luck),
         pool=pool,
         replacement_runs=replacement_runs,
         runs_per_win=runs_per_win,
@@ -95,7 +130,8 @@ def simulate_careers(
 ) -> Careers:
     """Simulate a player's next `years` seasons, starting with first_season.
 
-    Only his seasons before first_season are used. Each season his talent ages and
+    Only his seasons before first_season are used. His starting talent is uncertain,
+    so each career begins from a different draw. Each season his talent ages and
     drifts, and his playing time is drawn from comparable players. expected_war is
     what that talent and playing time are worth; war adds single-season luck.
     """
@@ -112,7 +148,10 @@ def simulate_careers(
     recent = history[history.index > year - RECENT_SEASONS]
     full_season_pa = recent["PA"].sum() / recent["G"].sum() * FULL_SEASON_GAMES
 
-    talent = np.tile(start[RUN_COLUMNS].to_numpy(), (n_paths, 1))
+    # His true talent is unknown, so each career starts from a different guess.
+    talent = start[RUN_COLUMNS].to_numpy() + rng.normal(
+        0, model.talent_error[RUN_COLUMNS], (n_paths, len(RUN_COLUMNS))
+    )
     share = np.full(n_paths, history["games_share"].get(year, 0.0))
     previous = np.full(n_paths, history["games_share"].get(year - 1, 0.0))
 

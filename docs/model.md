@@ -75,6 +75,12 @@ seasons for current evaluations.
 
 Older seasons are first adjusted for the aging that has happened since, using the curve from section 6.
 
+The estimate is uncertain, so each simulated career starts from a different draw of talent
+around it. The size of that uncertainty is measured, not assumed: next season's rate misses the estimate
+because the estimate was off, talent drifted, or the season was lucky (section 7). What drift and luck
+do not explain is the estimate's own error, about 7 runs per 600 PA for batting, 1.3 for baserunning
+and 5 for defense.
+
 ## 6. Aging
 
 Each season, talent moves by an age-specific average change plus random drift:
@@ -90,11 +96,12 @@ $$h = \frac{2 \, PA_1 \, PA_2}{PA_1 + PA_2}$$
 The raw curve is noisy from one age to the next, so it is smoothed with a quadratic
 fit in age, weighted by the number of pairs at each age.
 
-The delta method overstates decline, because players coming off lucky seasons keep their
-jobs and then fall back. It is therefore only the starting point. The final $\Delta_c(a)$
-compares next season's rate with estimated talent, which has most of that luck removed.
-Since talent also depends on aging, the two are fitted together over repeated rounds
-until they agree.
+In theory the delta method overstates decline, because players coming off lucky
+seasons keep their jobs and then fall back. A corrected curve compares next season's
+rate with estimated talent instead, refitting the two together until they agree. In
+the backtest (section 12), however, the corrected curve projected far too much WAR
+and the plain delta method was more accurate, so the model uses the delta method. The
+corrected curve is kept for comparison.
 
 ## 7. Separating Drift from Luck
 
@@ -165,8 +172,9 @@ the bad ones. A single-number model cannot show this.
 | Parameter | Meaning | How it is estimated | Step |
 |---|---|---|---|
 | RPW, $r_{\text{rep}}$ | Runs per win, replacement runs | Baseball Reference seasons | 5 |
-| $\Delta_c(a)$ | Average aging by component | Fitted with talent, starting from the delta method, quadratic smoothing | 5 |
+| $\Delta_c(a)$ | Average aging by component | Delta method, quadratic smoothing | 5 |
 | $\tau_c$, $\sigma_c$ | Talent drift, season luck | Covariance of consecutive changes | 5 |
+| Talent error | Uncertainty in starting talent | Next-season miss not explained by drift or luck | 5 |
 | `games_share` draws | Playing time | Matched historical seasons | 5 |
 | $R_c$ | Pull toward average | Grid search on next-season error | 5 |
 | $P_1$, $g$ | Price of a win and its growth | Recent free-agent contracts; top-100 salaries | 6 |
@@ -189,15 +197,16 @@ playing time). The model must beat it.
 
 **Results.** On the 53 contracts signed from 2015 to 2020 (`python -m contract_risk.backtest`):
 
-| | Corrected aging | Delta method | Naive |
+| | Model (delta method) | Corrected aging | Naive |
 |---|---|---|---|
-| Projected WAR (actual: 268) | 391 | 305 | 404 |
-| Actual inside the 80 percent range | 58% | 60% | n/a |
-| CRPS (lower is better) | 3.51 | 3.11 | 6.07 |
+| Projected WAR (actual: 268) | 312 | 397 | 404 |
+| Actual inside the 80 percent range | 70% | 70% | n/a |
+| CRPS (lower is better) | 3.03 | 3.41 | 6.07 |
 
-Both versions beat the naive projection by a wide margin, and the delta method beats
-the corrected curve. Both are poorly calibrated: the ranges are too narrow, and most
-misses are players who did worse than projected.
+The model has half the naive projection's error. The first backtest held only 58 to
+60 percent of results inside the 80 percent range, because starting talent was
+treated as known exactly; adding its measured uncertainty (section 5) raised that to
+70 percent.
 
 A new input, such as a Statcast measure, stays in the model only if it improves
 these scores.
@@ -208,15 +217,15 @@ these scores.
 defense together.
 - Playing time ignores detailed injury history and position; catchers age and rest
 differently.
-- Fitted on 1995-2014, the corrected aging curve projected 46 percent more WAR than
-the 2015-2020 free agents produced, and the delta method 14 percent more. The 80
-percent ranges held only 58 percent of results, so they are too narrow.
+- The 2015-2020 free agents produced 14 percent less WAR than projected, and 70
+percent of results fell inside the 80 percent range. Free agents may be harder to
+project than other regulars, possibly because they tend to sign after strong seasons.
 - The price of a win uses only contracts of at least 2 years and 20 million dollars, so
 it runs higher than a price based on all signings. It also ignores the value of opt-outs
 and options.
 - Clauses that let a team void an opt-out, and options beyond the first one, are not modeled.
-- Players who signed from 2021 to 2026 have so far produced about 20 percent less
-WAR than projected. Their playing time matched, so the gap is in performance.
+- Players who signed from 2021 to 2026 have so far produced about 4 percent less WAR
+than projected.
 - Statcast skill measures (expected wOBA, barrel rate, sprint speed) begin in 2015
 and are planned for v2, along with pitchers and NPB/KBO signings.
 

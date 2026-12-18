@@ -10,7 +10,7 @@ market growth, to produce a **distribution of surplus value** for any proposed c
 
 ## How It Works
 
-Each player has a hidden **true talent**, split into batting, baserunning and defense, that ages from season to season.
+Each player has an uncertain **true talent**, split into batting, baserunning and defense, that ages from season to season.
 Each simulated season equals that talent multiplied by playing time, plus single-season luck. The resulting WAR is priced
 at the market rate per win and compared with the contract, including opt-outs, options, and deferred money. The full
 specification is in [docs/model.md](docs/model.md).
@@ -22,12 +22,13 @@ free-agent hitters who signed from 2015 to 2020. Compared with the WAR they prod
 
 | | Model | Naive projection |
 |---|---|---|
-| Projected WAR (actual: 268) | 391 | 404 |
-| Actual inside the 80% range | 58% (target: 80%) | n/a |
-| CRPS, lower is better | 3.51 | 6.07 |
+| Projected WAR (actual: 268) | 312 | 404 |
+| Actual inside the 80% range | 70% (target: 80%) | n/a |
+| CRPS, lower is better | 3.03 | 6.07 |
 
-The model has about half the naive projection's error, but it projects too much WAR
-and its ranges are too narrow. Details are in [docs/model.md](docs/model.md#12-validation).
+The model has about half the naive projection's error. Its ranges are slightly too narrow
+for free agents, who also produced less WAR than projected. Details are in
+[docs/model.md](docs/model.md#12-validation).
 
 ## Status
 🚧 In development. v1 targets free-agent position players.
