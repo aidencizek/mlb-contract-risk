@@ -8,6 +8,13 @@ Front offices care about the **range of outcomes**: How likely is this deal to g
 This project simulates thousands of possible career paths for a free agent, using aging curves, injury and missed-time risk, and
 market growth, to produce a **distribution of surplus value** for any proposed contract.
 
+## Results
+
+![Surplus ranges for recent signings](docs/images/signings.png)
+
+Every recent signing could end in a gain or a loss. The findings, including where the model falls short,
+are in [docs/results.md](docs/results.md).
+
 ## How It Works
 
 Each player has an uncertain **true talent**, split into batting, baserunning and defense, that ages from season to season.
@@ -31,9 +38,9 @@ for free agents, who also produced less WAR than projected. Details are in
 [docs/model.md](docs/model.md#12-validation).
 
 ## Status
-🚧 In development. v1 targets free-agent position players.
+v1 is complete and covers free-agent position players.
 
-## Planned v1
+## v1
 - [x] Data pipeline (Baseball Reference WAR via pybaseball, cached locally)
 - [x] Free-agent contract dataset, 2015-2027, with validator
 - [x] Delta-method aging curve
@@ -46,6 +53,7 @@ for free agents, who also produced less WAR than projected. Details are in
 - [x] Monte Carlo contract simulator with opt-outs and options
 - [x] Backtest on 2015-2020 free-agent classes
 - [x] Streamlit dashboard
+- [x] Results write-up with charts
 
 ## Project Structure
 ```
@@ -62,9 +70,10 @@ src/contract_risk/
   simulator.py      Surplus-value distribution for a contract
   backtest.py       Scores past projections against what happened
   dashboard.py      Data preparation for the dashboard
+  charts.py         Charts for the results page
 streamlit_app.py    Interactive dashboard
 data/contracts/     Hand-entered free-agent contracts
-docs/               Model specification
+docs/               Model specification and results
 tests/              Unit tests (pytest)
 ```
 
@@ -76,6 +85,12 @@ pip install -e ".[dev,app]"
 pytest
 streamlit run streamlit_app.py
 ```
+
+## Data
+
+WAR data comes from [Baseball Reference](https://www.baseball-reference.com/) and is
+downloaded on first use, not stored in this repository. Contract terms were entered
+by hand from public sources, linked in `data/contracts/free_agents.csv`.
 
 ## Roadmap
 Pitchers · Statcast skill indicators · NPB/KBO signings · extension vs. arbitration tool
