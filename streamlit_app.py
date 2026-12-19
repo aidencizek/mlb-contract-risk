@@ -16,11 +16,11 @@ from contract_risk.dashboard import (
     actual_war,
     custom_contract,
     describe_terms,
+    fit_market,
     price_in,
     without_opt_outs,
 )
 from contract_risk.data import build_player_seasons, load_bwar_bat, modern_seasons
-from contract_risk.market import contract_seasons, price_per_war, salary_growth
 from contract_risk.simulator import simulate_contract, summarize
 
 st.set_page_config(page_title="MLB Contract Risk Engine", page_icon="⚾️", layout="wide")
@@ -33,15 +33,7 @@ def load_seasons() -> pd.DataFrame:
 
 @st.cache_resource(show_spinner="Fitting the career model...")
 def load_market():
-    """Fit the model on every season and price a win from the latest contracts."""
-    seasons = load_seasons()
-    model = fit_career_model(seasons)
-    growth = salary_growth(seasons)
-    price_season = int(seasons["year_ID"].max()) + 1
-    contracts = load_contracts()
-    latest = contracts[contracts["first_season"] > price_season - 3]
-    table = contract_seasons(latest, model, np.random.default_rng(0))
-    return model, growth, price_season, price_per_war(table, price_season, growth)
+    return fit_market(load_seasons(), load_contracts())
 
 
 @st.cache_data(show_spinner="Simulating 10,000 careers...")

@@ -1,9 +1,28 @@
-"""Data preparation for the Streamlit dashboard, kept separate so it can be tested."""
+"""Data preparation for the dashboard and charts, kept separate so it can be tested."""
 
 import numpy as np
 import pandas as pd
 
+from contract_risk.careers import CareerModel, fit_career_model
 from contract_risk.contracts import parse_opt_outs
+from contract_risk.market import contract_seasons, price_per_war, salary_growth
+
+PRICE_CLASSES = 3
+
+
+def fit_market(
+    seasons: pd.DataFrame, contracts: pd.DataFrame
+) -> tuple[CareerModel, float, int, float]:
+    """Fit the model on every season and price a win from the latest contracts.
+
+    Returns the model, yearly price growth, the coming season, and that season's price.
+    """
+    model = fit_career_model(seasons)
+    growth = salary_growth(seasons)
+    price_season = int(seasons["year_ID"].max()) + 1
+    latest = contracts[contracts["first_season"] > price_season - PRICE_CLASSES]
+    table = contract_seasons(latest, model, np.random.default_rng(0))
+    return model, growth, price_season, price_per_war(table, price_season, growth)
 
 
 def price_in(season: int, price: float, price_season: int, growth: float) -> float:
