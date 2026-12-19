@@ -45,7 +45,7 @@ for free agents, who also produced less WAR than projected. Details are in
 - [x] Market price per WAR
 - [x] Monte Carlo contract simulator with opt-outs and options
 - [x] Backtest on 2015-2020 free-agent classes
-- [ ] Streamlit dashboard
+- [x] Streamlit dashboard
 
 ## Project Structure
 ```
@@ -61,6 +61,8 @@ src/contract_risk/
   market.py         Market price per WAR and its growth
   simulator.py      Surplus-value distribution for a contract
   backtest.py       Scores past projections against what happened
+  dashboard.py      Data preparation for the dashboard
+streamlit_app.py    Interactive dashboard
 data/contracts/     Hand-entered free-agent contracts
 docs/               Model specification
 tests/              Unit tests (pytest)
@@ -70,8 +72,9 @@ tests/              Unit tests (pytest)
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -e ".[dev,app]"
 pytest
+streamlit run streamlit_app.py
 ```
 
 ## Roadmap
