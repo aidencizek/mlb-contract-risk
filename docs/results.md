@@ -31,13 +31,18 @@ shows which deals look better or worse than the market, not whether the market i
 
 ![Backtest of 2015-2020 free agents](images/backtest.png)
 
-The model was fitted only on seasons through 2014, then used to project 53 free agents who
-signed from 2015 to 2020. Its error (CRPS) was 3.03, half the 6.07 of a naive projection.
+The model was fitted only on seasons through 2014, then used to project 53 free
+agents who signed from 2015 to 2020. Its average miss was 4.3 WAR per contract,
+against 5.0 for a weighted average of each player's last three seasons.
+
+A second test used 71 contracts from 2021 to 2026, with the model fitted through
+2020. There the two tied at 3.5 WAR. The model's value is the range of outcomes,
+not a better single guess.
 
 ## Where it falls short
 
-- **Ranges are too narrow.** 70 percent of results landed inside the 80 percent range.
-- **It was too optimistic.** It projected 312 WAR, and the players produced 268.
+- **Ranges are too narrow.** About 70 percent of results landed inside the 80 percent range in both tests.
+- **It was too optimistic.** It projected 312 WAR for the 2015-2020 group, and the players produced 268.
 - **It missed some stars badly.** Jason Heyward (28 projected, 11 actual) and Anthony Rendon
 (22 projected, 4 actual) fell short, while Nelson Cruz (3 projected, 17 actual) beat his range.
 

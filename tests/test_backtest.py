@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from contract_risk import backtest
-from contract_risk.backtest import crps, schedule_share, score, total_war
+from contract_risk.backtest import crps, schedule_share, score, score_ranges, total_war
 from contract_risk.careers import Careers
 
 
@@ -35,7 +35,7 @@ def test_short_seasons_shrink_expected_war_and_luck():
 
 def test_backtest_counts_unplayed_seasons_as_zero(monkeypatch):
     seasons = pd.DataFrame(
-        {"player_ID": "a", "year_ID": [2018, 2019, 2021], "WAR": [4.0, 3.0, 1.0]}
+        {"player_ID": "a", "year_ID": [2018, 2019, 2021], "WAR": [6.0, 3.0, 1.0]}
     )
     model = type("Model", (), {"seasons": seasons})()
     lengths = []
@@ -55,20 +55,36 @@ def test_backtest_counts_unplayed_seasons_as_zero(monkeypatch):
     assert results.loc[0, "projected"] == pytest.approx(2 * 60 / 162 + 2)
     # Naive: 2019's 3 WAR less 0.5 a year, so 2.5 in a 60-game 2020 and 2.0 in 2021.
     assert results.loc[0, "naive"] == pytest.approx(2.5 * 60 / 162 + 2.0)
+    # Three-year: (5 * 3 + 4 * 6 + 3 * 0) / 12 = 3.25 WAR before the same decline.
+    assert results.loc[0, "three_year"] == pytest.approx(2.75 * 60 / 162 + 2.25)
     assert not results.loc[0, "inside"]
 
 
-def test_score_compares_with_the_naive_projection():
-    results = pd.DataFrame(
-        {
-            "actual": [1.0, 5.0],
-            "projected": [2.0, 4.0],
-            "inside": [True, False],
-            "crps": [0.5, 1.5],
-            "naive": [3.0, 2.0],
-        }
-    )
-    summary = score(results)
+RESULTS = pd.DataFrame(
+    {
+        "actual": [1.0, 5.0],
+        "projected": [2.0, 4.0],
+        "inside": [True, False],
+        "crps": [0.5, 1.5],
+        "naive": [3.0, 2.0],
+        "three_year": [3.0, 4.0],
+    }
+)
+
+
+def test_score_compares_single_number_projections():
+    summary = score(RESULTS)
     assert summary["inside_80_range"] == 0.5
     assert summary["crps"] == 1.0
-    assert summary["naive_crps"] == 2.5
+    assert summary["model_miss"] == 1.0
+    assert summary["three_year_miss"] == 1.5
+    assert summary["naive_miss"] == 2.5
+
+
+def test_score_ranges_surround_each_score():
+    ranges = score_ranges(pd.concat([RESULTS] * 20), np.random.default_rng(0))
+    assert ranges["score"].tolist() == pytest.approx([0.5, 0.0, 0.5])
+    assert (ranges["low"] < ranges["score"]).all()
+    assert (ranges["high"] > ranges["score"]).all()
+    # 40 contracts, half inside: standard error 0.079, so about 0.5 plus or minus 0.155.
+    assert ranges.loc["inside_80_range", "low"] == pytest.approx(0.345, abs=0.03)

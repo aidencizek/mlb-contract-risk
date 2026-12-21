@@ -24,18 +24,21 @@ specification is in [docs/model.md](docs/model.md).
 
 ## Backtest
 
-The model was fitted only on seasons through 2014, then used to project the 53
-free-agent hitters who signed from 2015 to 2020. Compared with the WAR they produced:
+The model was tested on two groups of past free-agent hitters, each time fitted only
+on the seasons before they signed:
 
-| | Model | Naive projection |
+| | 2015-2020 (53 contracts) | 2021-2026 (71 contracts) |
 |---|---|---|
-| Projected WAR (actual: 268) | 312 | 404 |
-| Actual inside the 80% range | 70% (target: 80%) | n/a |
-| CRPS, lower is better | 3.03 | 6.07 |
+| Projected vs actual WAR | 312 vs 268 | 382 vs 356 |
+| Actual inside the 80% range | 70% | 69% |
+| Average miss: model | 4.3 WAR | 3.5 WAR |
+| Average miss: weighted 3-year average | 5.0 WAR | 3.5 WAR |
+| Average miss: last season only | 6.1 WAR | 4.5 WAR |
 
-The model has about half the naive projection's error. Its ranges are slightly too narrow
-for free agents, who also produced less WAR than projected. Details are in
-[docs/model.md](docs/model.md#12-validation).
+As a single number, the projection is about as good as a weighted 3-year average on
+recent contracts. What the model adds is the range of outcomes, which is slightly
+too narrow.
+Details are in [docs/model.md](docs/model.md#12-validation).
 
 ## Status
 v1 is complete and covers free-agent position players.

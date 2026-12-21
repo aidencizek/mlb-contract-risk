@@ -182,31 +182,42 @@ the bad ones. A single-number model cannot show this.
 
 ## 12. Validation
 
-The model is backtested on free-agent contracts signed from 2015 to 2020.
+The model is backtested on two groups of free-agent contracts: those signed from 2015 to
+2020, and those signed from 2021 to 2026.
 
-- **No look-ahead.** Backtest parameters are estimated only from 1995-2014 seasons.
-Current evaluations use all seasons.
+- **No look-ahead.** Model parameters are estimated only from seasons before each group
+signed: through 2014 for the first and through 2020 for the second. Current evaluations
+use all seasons.
 - **What is scored.** Predicted WAR over each contract against actual WAR. For
 contracts still running, only completed seasons are scored. WAR is scored rather
 than dollars because WAR is what the model predicts; dollars are a conversion of it.
 - **Metrics.** Calibration: about 80 percent of actual results should fall inside
-the predicted 80 percent range. Accuracy of the full distribution: continuous ranked
-probability score (CRPS).
-- **Baseline.** A naive projection (last season's WAR, minus 0.5 per year, at full
-playing time). The model must beat it.
+the predicted 80 percent range. Single-number accuracy: the average miss. Accuracy of
+the full distribution: continuous ranked probability score (CRPS).
+- **Baselines.** Last season's WAR, and an average of the last three seasons weighted
+5/4/3. Both decline by 0.5 WAR per year and assume full playing time.
 
-**Results.** On the 53 contracts signed from 2015 to 2020 (`python -m contract_risk.backtest`):
+**Results** (`python -m contract_risk.backtest`):
 
-| | Model (delta method) | Corrected aging | Naive |
-|---|---|---|---|
-| Projected WAR (actual: 268) | 312 | 397 | 404 |
-| Actual inside the 80 percent range | 70% | 70% | n/a |
-| CRPS (lower is better) | 3.03 | 3.41 | 6.07 |
+| | 2015-2020 | 2021-2026 |
+|---|---|---|
+| Contracts | 53 | 71 |
+| Projected WAR / actual WAR | 312 / 268 | 382 / 356 |
+| Actual inside the 80 percent range | 70% | 69% |
+| Average miss: model | 4.33 | 3.47 |
+| Average miss: three-year average | 5.00 | 3.46 |
+| Average miss: last season | 6.07 | 4.48 |
+| CRPS: model | 3.03 | 2.35 |
+| CRPS: model with corrected aging | 3.41 | 2.47 |
 
-The model has half the naive projection's error. The first backtest held only 58 to
-60 percent of results inside the 80 percent range, because starting talent was
-treated as known exactly; adding its measured uncertainty (section 5) raised that to
-70 percent.
+**Uncertainty.** Redrawing the contracts with replacement gives 95 percent ranges. The share
+inside the 80 percent range is 57 to 81 percent for the first group and 58 to 79 percent for
+the second. The model's miss is smaller than the three-year average's by 0.08 to 1.33 WAR in
+the first group. In the second, the difference runs from -0.35 to 0.35, so they are tied.
+
+**Choices made after seeing results.** The aging method and the uncertainty in starting talent
+(section 5) were chosen using the first group, so its scores are somewhat flattering. The
+second group is a fairer test, and the delta method also scores better there.
 
 A new input, such as a Statcast measure, stays in the model only if it improves
 these scores.
@@ -224,8 +235,10 @@ project than other regulars, possibly because they tend to sign after strong sea
 it runs higher than a price based on all signings. It also ignores the value of opt-outs
 and options.
 - Clauses that let a team void an opt-out, and options beyond the first one, are not modeled.
-- Players who signed from 2021 to 2026 have so far produced about 4 percent less WAR
-than projected.
+- Players who signed from 2021 to 2026 have so far produced 7 percent less WAR than
+projected by a model fitted through 2020.
+- Surplus ranges treat the price of a win as exact, although its 90 percent range runs
+from 16.8 to 19.9 million dollars.
 - Statcast skill measures (expected wOBA, barrel rate, sprint speed) begin in 2015
 and are planned for v2, along with pitchers and NPB/KBO signings.
 
