@@ -151,9 +151,9 @@ with history:
         "Projected vs actual WAR", f"{summary['projected_war']:.0f} vs {summary['actual_war']:.0f}"
     )
     columns[2].metric(
-        "Error (CRPS)",
-        f"{summary['crps']:.2f}",
-        f"{summary['crps'] - summary['naive_crps']:.2f} vs naive",
+        "Average miss",
+        f"{summary['model_miss']:.1f} WAR",
+        f"{summary['model_miss'] - summary['three_year_miss']:.1f} vs 3-year average",
         delta_color="inverse",
     )
     # Each contract's 80% range as a vertical bar, with a gap (NaN) between bars.
